@@ -1,6 +1,6 @@
 {
-  "name": "Расходы на зарядку",
-  "short_name": "Зарядка",
+  "name": "Вольтик — учёт зарядки",
+  "short_name": "Вольтик",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
