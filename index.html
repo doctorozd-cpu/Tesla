@@ -50,7 +50,13 @@ button{font:inherit;border:0;cursor:pointer}
 .seg button{flex:1;background:none;color:var(--m);padding:10px 4px;border-radius:10px;font-size:14px}
 .seg button.on{background:var(--card);color:var(--t);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.08)}
 .hint{font-size:12px;color:var(--m);margin:6px 2px 0}
-.newt{border-top:1px solid var(--l);margin-top:4px;padding-top:12px}
+.kinds{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kinds button{background:var(--bg);color:var(--t);border-radius:14px;padding:10px 12px;text-align:left;font-size:15px;font-weight:600;display:grid;grid-template-columns:auto 1fr;column-gap:8px;align-items:center}
+.kinds button span{grid-row:span 2;font-size:20px}
+.kinds button small{font-size:11px;font-weight:400;color:var(--m)}
+.kinds button.on{background:var(--t);color:var(--bg)}.kinds button.on small{color:var(--bg);opacity:.7}
+.pr{display:flex;gap:8px}.pr button{flex:none;width:48px;border-radius:12px;background:var(--bg);color:var(--m);font-size:20px}
+.tg{font-size:12px;color:var(--m);margin:14px 2px 2px;text-transform:uppercase;letter-spacing:.06em}
 .row{display:flex;justify-content:space-between;align-items:center}
 .row b{font-size:16px}
 .mute{color:var(--m);font-size:12px}
@@ -105,16 +111,8 @@ button{font:inherit;border:0;cursor:pointer}
 </div>
 
 <div class="c">
- <div class="mb"><label>Тариф</label><select id="ts"></select></div>
- <div id="nt" class="newt mb" style="display:none">
-  <div class="g2" style="margin-bottom:10px">
-   <div><label>Название</label><input id="tn" maxlength="20" placeholder="Например, ночь"></div>
-   <div><label>Цена, ₽ за кВт·ч</label><input id="tp" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0"></div>
-  </div>
-  <div class="seg" id="tkind"><button data-k="home" class="on">Дом · платить потом</button><button data-k="fast">Быстрая · оплачено</button></div>
-  <div class="gap"></div>
-  <div class="g2" style="margin-bottom:0"><button class="btn2" id="tcancel">Отмена</button><button class="btn" id="tsave">Сохранить тариф</button></div>
- </div>
+ <div class="kinds mb" id="kind"><button data-k="home"><span>🏠</span>Дом<small>платить потом</small></button><button data-k="fast"><span>⚡</span>Быстрая<small>оплачено сразу</small></button></div>
+ <div class="mb"><label>Цена, ₽ за кВт·ч</label><div class="pr"><select id="ps"></select><input id="pn" type="number" inputmode="decimal" min="0" step="0.01" placeholder="Новая цена"><button id="px" title="Выбрать из сохранённых">×</button></div></div>
  <div id="addf">
   <div class="g2">
    <div><label>Дата</label><input type="date" id="d"></div>
@@ -132,7 +130,7 @@ button{font:inherit;border:0;cursor:pointer}
 
 <div id="months"></div>
 
-<div class="ft"><a id="otar">Тарифы</a><a id="obak">Резервная копия</a></div>
+<div class="ft"><a id="otar">Цены</a><a id="obak">Резервная копия</a></div>
 </main>
 
 <div class="sh" id="se"><div class="p">
@@ -150,9 +148,9 @@ button{font:inherit;border:0;cursor:pointer}
 </div></div>
 
 <div class="sh" id="st"><div class="p">
- <h3>Тарифы</h3>
+ <h3>Сохранённые цены</h3>
  <div id="tlist"></div>
- <div class="hint" style="margin:8px 2px 14px">Новый тариф добавляется в списке «Тариф» на главном экране. Удаление тарифа не меняет уже записанные зарядки.</div>
+ <div class="hint" style="margin:8px 2px 14px">Новая цена добавляется на главном экране: «＋ Другая цена…» в списке цен. Удаление цены не меняет уже записанные зарядки.</div>
  <button class="btn2" data-close>Готово</button>
 </div></div>
 
@@ -184,18 +182,22 @@ function nextId(a){return a.reduce(function(x,b){return Math.max(x,b.id)},0)+1}
 function cost(i){return i.kwh*i.price}
 
 /* ---------- данные ---------- */
-function blank(){return{v:3,tariffs:[{id:1,name:"Дом",price:13,kind:"home"}],sel:1,paid:{},items:[]}}
+function blank(){return{v:4,prices:{home:[],fast:[]},sel:{},kind:"home",paid:{},items:[]}}
 /* приводит любые сохранённые данные (в т.ч. старого формата {rate,paid,items}) к текущему */
 function norm(o){
  if(!o||!Array.isArray(o.items))return null;
  var rate=o.rate>=0?+o.rate:13;
- var tariffs=Array.isArray(o.tariffs)&&o.tariffs.length?o.tariffs.filter(function(t){return t&&t.name&&t.price>=0}).map(function(t,x){return{id:t.id||x+1,name:String(t.name).slice(0,20),price:+t.price,kind:t.kind==="fast"?"fast":"home"}}):[{id:1,name:"Дом",price:rate,kind:"home"}];
- if(!tariffs.length)tariffs=blank().tariffs;
+ var prices={home:[],fast:[]};
+ function addP(k,v){v=+v;if(v>=0&&prices[k].indexOf(v)<0)prices[k].push(v)}
+ if(o.prices&&typeof o.prices==="object")["home","fast"].forEach(function(k){(o.prices[k]||[]).forEach(function(v){addP(k,v)})});
+ else if(Array.isArray(o.tariffs))o.tariffs.forEach(function(t){if(t&&t.price>=0)addP(t.kind==="fast"?"fast":"home",t.price)});
+ else addP("home",rate);
  var items=o.items.filter(function(i){return i&&/^\d{4}-\d\d-\d\d$/.test(i.date)&&i.kwh>0}).map(function(i,x){
-  return{id:i.id||x+1,date:i.date,kwh:+i.kwh,price:i.price>=0?+i.price:rate,kind:i.kind==="fast"?"fast":"home",t:i.t?String(i.t).slice(0,20):(i.kind==="fast"?"Быстрая":"Дом")}});
+  return{id:i.id||x+1,date:i.date,kwh:+i.kwh,price:i.price>=0?+i.price:rate,kind:i.kind==="fast"?"fast":"home"}});
  var seen={};items.forEach(function(i){if(seen[i.id])i.id=nextId(items);seen[i.id]=1});
- var sel=tariffs.some(function(t){return t.id===o.sel})?o.sel:tariffs[0].id;
- return{v:3,tariffs:tariffs,sel:sel,paid:o.paid&&typeof o.paid==="object"?o.paid:{},items:items};
+ var sel={},os=o.sel&&typeof o.sel==="object"?o.sel:{};
+ ["home","fast"].forEach(function(k){if(prices[k].indexOf(+os[k])>=0)sel[k]=+os[k];else if(prices[k].length)sel[k]=prices[k][0]});
+ return{v:4,prices:prices,sel:sel,kind:o.kind==="fast"?"fast":"home",paid:o.paid&&typeof o.paid==="object"?o.paid:{},items:items};
 }
 var S=blank();
 
@@ -204,12 +206,12 @@ var TG=null,cloudMonths=[],saveTimer=null;
 function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function cloudSave(){
  var cs=TG.CloudStorage,by={};
- S.items.forEach(function(i){var m=i.date.slice(0,7);(by[m]=by[m]||[]).push([+i.date.slice(8),i.kwh,i.id,i.price,i.kind==="fast"?1:0,i.t])});
+ S.items.forEach(function(i){var m=i.date.slice(0,7);(by[m]=by[m]||[]).push([+i.date.slice(8),i.kwh,i.id,i.price,i.kind==="fast"?1:0])});
  var months=Object.keys(by);
  months.forEach(function(m){cs.setItem("m_"+m,JSON.stringify(by[m]),function(){})});
  cloudMonths.forEach(function(m){if(!by[m])cs.removeItem("m_"+m,function(){})});
  cloudMonths=months;
- cs.setItem("meta",JSON.stringify({v:3,tariffs:S.tariffs,sel:S.sel,paid:S.paid}),function(){});
+ cs.setItem("meta",JSON.stringify({v:4,prices:S.prices,sel:S.sel,kind:S.kind,paid:S.paid}),function(){});
 }
 function save(){
  saveLocal();
@@ -224,8 +226,8 @@ function cloudLoad(cb){
    try{
     var meta=JSON.parse(vals.meta),items=[];cloudMonths=[];
     keys.forEach(function(k){if(k.indexOf("m_")===0&&vals[k]){var ym=k.slice(2);cloudMonths.push(ym);
-     JSON.parse(vals[k]).forEach(function(r){items.push({id:r[2],date:ym+"-"+p(r[0]),kwh:r[1],price:r[3],kind:r[4]===1?"fast":"home",t:r[5]})})}});
-    cb(norm({rate:meta.rate,tariffs:meta.tariffs,sel:meta.sel,paid:meta.paid,items:items}));
+     JSON.parse(vals[k]).forEach(function(r){items.push({id:r[2],date:ym+"-"+p(r[0]),kwh:r[1],price:r[3],kind:r[4]===1?"fast":"home"})})}});
+    cb(norm({rate:meta.rate,tariffs:meta.tariffs,prices:meta.prices,sel:meta.sel,kind:meta.kind,paid:meta.paid,items:items}));
    }catch(e){cb(null)}
   });
  });
@@ -259,17 +261,21 @@ function startTelegram(){
 }
 
 /* ---------- интерфейс ---------- */
-var open={},showAll={},newKind="home";
-function selTariff(){for(var i=0;i<S.tariffs.length;i++)if(S.tariffs[i].id===S.sel)return S.tariffs[i];return S.tariffs[0]}
+var open={},showAll={},pnew=false;
+var KN={home:"Дом",fast:"Быстрая"};
+function curPrice(){var k=S.kind;if(pnew||!S.prices[k].length){var v=parseFloat($("pn").value);return v>=0?v:NaN}return S.sel[k]}
 function renderTariffs(){
- $("ts").innerHTML=S.tariffs.map(function(t){return '<option value="'+t.id+'"'+(t.id===S.sel?" selected":"")+'>'+(t.kind==="fast"?"⚡ ":"")+esc(t.name)+" · "+fmt(t.price)+" ₽/кВт·ч"+'</option>'}).join("")+'<option value="new">＋ Новый тариф…</option>';
- $("tlist").innerHTML=S.tariffs.map(function(t){return '<div class="tl"><span>'+esc(t.name)+' <span class="mute">· '+fmt(t.price)+' ₽ · '+(t.kind==="fast"?"быстрая, оплачено сразу":"дом, платить потом")+'</span></span>'+(S.tariffs.length>1?'<button data-tid="'+t.id+'" title="Удалить">×</button>':'')+'</div>'}).join("");
+ var k=S.kind,list=S.prices[k],nw=pnew||!list.length;
+ [].forEach.call($("kind").children,function(b){b.className=b.getAttribute("data-k")===k?"on":""});
+ $("ps").innerHTML=list.map(function(v){return '<option value="'+v+'"'+(v===S.sel[k]?" selected":"")+'>'+fmt(v)+' ₽</option>'}).join("")+'<option value="new">＋ Другая цена…</option>';
+ $("ps").style.display=nw?"none":"";$("pn").style.display=nw?"":"none";$("px").style.display=nw&&list.length?"":"none";
+ $("tlist").innerHTML=["home","fast"].map(function(t){return '<div class="tg">'+(t==="home"?"🏠 Дом":"⚡ Быстрая")+'</div>'+(S.prices[t].length?S.prices[t].map(function(v){return '<div class="tl"><span>'+fmt(v)+' ₽ за кВт·ч</span><button data-pk="'+t+'" data-pv="'+v+'" title="Удалить">×</button></div>'}).join(""):'<div class="tl mute">нет сохранённых цен</div>')}).join("");
  updAdd();
 }
 function updAdd(){
- var k=parseFloat($("k").value),t=selTariff();
- $("add").disabled=!(k>0&&t);
- $("add").textContent=k>0&&t?"Добавить · "+rub(k*t.price):"Добавить";
+ var k=parseFloat($("k").value),p=curPrice(),ok=k>0&&p>=0;
+ $("add").disabled=!ok;
+ $("add").textContent=ok?"Добавить · "+rub(k*p):"Добавить";
 }
 function render(){
  var cm=curM(),yr=cm.slice(0,4),by={},spend=0,kw=0,cnt=0,fast=0,year=0,due=0,dueM=[];
@@ -306,7 +312,7 @@ function render(){
   var head='<div class="mh" data-open="'+m+'"><b>'+mName(m,m.slice(0,4)!==cm.slice(0,4))[0].toUpperCase()+mName(m,m.slice(0,4)!==cm.slice(0,4)).slice(1)+tag+'</b><span class="r">'+fmt(k)+' кВт·ч · <b>'+rub(s)+'</b>'+(isOpen?"":" ›")+'</span></div>';
   if(!isOpen)return '<div class="c closed">'+head+'</div>';
   var lim=showAll[m]?l.length:6,rows=l.slice(0,lim).map(function(i){
-   return '<div class="it" data-id="'+i.id+'"><span>'+(+i.date.slice(8))+" "+MG[+i.date.slice(5,7)-1]+'<i'+(i.kind==="fast"?' class="fs"':'')+'>'+esc(i.t)+'</i></span><span class="v">'+fmt(i.kwh)+' кВт·ч · <b>'+rub(cost(i))+'</b></span></div>'}).join("");
+   return '<div class="it" data-id="'+i.id+'"><span>'+(+i.date.slice(8))+" "+MG[+i.date.slice(5,7)-1]+'<i'+(i.kind==="fast"?' class="fs"':'')+'>'+KN[i.kind]+'</i></span><span class="v">'+fmt(i.kwh)+' кВт·ч · <b>'+rub(cost(i))+'</b></span></div>'}).join("");
   var more=l.length>lim?'<div class="more" data-more="'+m+'">Показать ещё '+(l.length-lim)+'</div>':"";
   return '<div class="c">'+head+rows+more+'</div>';
  }).join("");
@@ -316,26 +322,21 @@ function plural(n,a,b,c){var d=n%10,h=n%100;return d===1&&h!==11?a:d>=2&&d<=4&&(
 /* добавление */
 $("d").value=today();
 $("k").addEventListener("input",updAdd);
-$("ts").addEventListener("change",function(){
- if($("ts").value==="new"){$("nt").style.display="";$("addf").style.display="none";$("tn").focus();return}
- S.sel=+$("ts").value;save();updAdd();
+$("pn").addEventListener("input",updAdd);
+$("kind").addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-k]");if(!b)return;S.kind=b.getAttribute("data-k");pnew=false;$("pn").value="";save();renderTariffs()});
+$("ps").addEventListener("change",function(){
+ if($("ps").value==="new"){pnew=true;renderTariffs();$("pn").focus();return}
+ S.sel[S.kind]=+$("ps").value;save();updAdd();
 });
+$("px").addEventListener("click",function(){pnew=false;$("pn").value="";renderTariffs()});
 $("add").addEventListener("click",function(){
- var k=parseFloat($("k").value),d=$("d").value||today(),t=selTariff();
- if(!(k>0)||!t)return;
- S.items.push({id:nextId(S.items),date:d,kwh:k,price:t.price,kind:t.kind,t:t.name});
+ var k=parseFloat($("k").value),d=$("d").value||today(),p=curPrice(),kd=S.kind;
+ if(!(k>0)||!(p>=0))return;
+ if(S.prices[kd].indexOf(p)<0)S.prices[kd].push(p);
+ S.sel[kd]=p;pnew=false;$("pn").value="";
+ S.items.push({id:nextId(S.items),date:d,kwh:k,price:p,kind:kd});
  open[d.slice(0,7)]=true;
- $("k").value="";save();updAdd();render();
-});
-/* новый тариф */
-$("tkind").addEventListener("click",function(e){var k=e.target.getAttribute("data-k");if(!k)return;newKind=k;
- [].forEach.call($("tkind").children,function(b){b.className=b.getAttribute("data-k")===k?"on":""})});
-function closeNew(){$("nt").style.display="none";$("addf").style.display="";$("tn").value="";$("tp").value="";renderTariffs()}
-$("tcancel").addEventListener("click",closeNew);
-$("tsave").addEventListener("click",function(){
- var n=$("tn").value.trim(),pr=parseFloat($("tp").value);
- if(!n){$("tn").focus();return}if(!(pr>=0)){$("tp").focus();return}
- var id=nextId(S.tariffs);S.tariffs.push({id:id,name:n.slice(0,20),price:pr,kind:newKind});S.sel=id;save();closeNew();
+ $("k").value="";save();renderTariffs();render();
 });
 /* график: отметить оплату */
 $("chart").addEventListener("click",function(e){
@@ -359,8 +360,7 @@ $("esave").addEventListener("click",function(){
  var it=S.items.filter(function(i){return i.id===editId})[0];if(!it)return;
  var k=parseFloat($("ek").value),pr=parseFloat($("ep").value),d=$("ed").value;
  if(!(k>0)||!(pr>=0)||!d)return;
- var kindChanged=it.kind!==editKind;
- it.kwh=k;it.price=pr;it.date=d;it.kind=editKind;if(kindChanged)it.t=editKind==="fast"?"Быстрая":"Дом";
+ it.kwh=k;it.price=pr;it.date=d;it.kind=editKind;
  save();render();sheet("se",false);
 });
 $("edel").addEventListener("click",function(){
@@ -373,8 +373,10 @@ function sheet(id,on){$(id).classList.toggle("on",on)}
 $("otar").addEventListener("click",function(){sheet("st",true)});
 $("obak").addEventListener("click",function(){$("msg").textContent="";sheet("sb",true)});
 $("tlist").addEventListener("click",function(e){
- var id=+e.target.getAttribute("data-tid");if(!id||S.tariffs.length<2)return;
- S.tariffs=S.tariffs.filter(function(t){return t.id!==id});if(S.sel===id)S.sel=S.tariffs[0].id;save();renderTariffs();
+ var k=e.target.getAttribute("data-pk");if(!k)return;var v=+e.target.getAttribute("data-pv");
+ S.prices[k]=S.prices[k].filter(function(x){return x!==v});
+ if(S.sel[k]===v){if(S.prices[k].length)S.sel[k]=S.prices[k][0];else delete S.sel[k]}
+ save();renderTariffs();
 });
 /* резервная копия */
 function say(t){$("msg").textContent=t}
