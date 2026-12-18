@@ -1,6 +1,6 @@
 {
-  "name": "Катушка — учёт зарядки",
-  "short_name": "Катушка",
+  "name": "WAT — учёт зарядки",
+  "short_name": "WAT",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
