@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Зарядка</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Зарядка">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#16a34a">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--text:#14171a;--muted:#6b7280;--accent:#16a34a;--btn:#06280f;--line:#e5e7eb;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1214;--card:#181c20;--text:#eef0f2;--muted:#9aa3ad;--accent:#4ade80;--line:#2a3036}}
+html{scroll-padding-top:env(safe-area-inset-top,0px);background:var(--bg)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:560px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:4px 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row button{grid-column:1/-1;padding:12px 16px}
+label{font-size:12px;color:var(--muted);display:block;margin-bottom:3px}
+input,textarea{font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 10px;width:100%;min-width:0;max-width:100%;-webkit-appearance:none;appearance:none;display:block}
+input{height:44px}
+textarea{height:70px;font-size:13px;margin-top:10px;resize:none}
+.f{min-width:0}
+.f.w{grid-column:1/-1}
+button{font:inherit;border:0;border-radius:10px;padding:10px 16px;background:var(--accent);color:var(--btn);font-weight:600;cursor:pointer}
+button.x{background:none;color:var(--muted);padding:2px 8px;font-size:18px}
+button.s{background:var(--bg);color:var(--text);border:1px solid var(--line);flex:1}
+.big{font-size:28px;font-weight:700}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.muted{color:var(--muted);font-size:13px}
+.bars{display:flex;align-items:flex-end;gap:6px;height:140px;padding-top:6px;margin-top:8px;overflow-x:auto}
+.b{flex:1;min-width:34px;text-align:center;font-size:11px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.b div{background:#f59e0b;border-radius:8px 8px 0 0;margin-bottom:4px;min-height:3px}
+.b.p div{background:#16a34a}
+.b.p{font-weight:700;color:#16a34a}
+@media (prefers-color-scheme:dark){.b div{background:#fb923c}.b.p div{background:#4ade80}.b.p{color:#4ade80}}
+html[data-cs="light"] .b div{background:#f59e0b}html[data-cs="light"] .b.p div{background:#16a34a}html[data-cs="light"] .b.p{color:#16a34a}
+html[data-cs="dark"] .b div{background:#fb923c}html[data-cs="dark"] .b.p div{background:#4ade80}html[data-cs="dark"] .b.p{color:#4ade80}
+.item{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-top:1px solid var(--line)}
+.mh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.bk{display:flex;gap:10px}
+</style>
+</head>
+<body>
+<main>
+<h1>⚡ Расходы на зарядку</h1>
+
+<div class="card">
+<div class="row">
+<div class="f"><label>Дата</label><input type="date" id="d"></div>
+<div class="f"><label>кВт·ч</label><input type="number" id="k" inputmode="decimal" min="0" step="0.1" placeholder="0"></div>
+<div class="f w"><label>Тариф, ₽/кВт·ч</label><input type="number" id="r" inputmode="decimal" min="0" step="0.01"></div>
+<button id="add">Добавить</button>
+</div>
+</div>
+
+<div class="grid">
+<div class="card"><div class="muted">Всего кВт·ч</div><div class="big" id="tk">0</div></div>
+<div class="card"><div class="muted">Всего, ₽</div><div class="big" id="tc">0</div></div>
+</div>
+
+<div class="card"><div class="muted">Расходы по месяцам, ₽ · нажмите на столбик, чтобы отметить месяц оплаченным</div><div class="bars" id="bars"></div>
+<div class="muted" style="margin-top:8px"><span style="color:#f59e0b">■</span> не оплачено &nbsp;&nbsp; <span style="color:#16a34a">■</span> оплачено</div>
+<div id="due" style="margin-top:6px;font-weight:600"></div></div>
+
+<div id="months"></div>
+
+<div class="card">
+<div class="muted">Резервная копия данных</div>
+<textarea id="io" placeholder="Здесь появятся данные после экспорта. Для импорта вставьте их сюда."></textarea>
+<div class="bk" style="margin-top:10px"><button class="s" id="exp">Экспорт</button><button class="s" id="imp">Импорт</button></div>
+<div class="muted" id="msg" style="margin-top:8px"></div>
+</div>
+</main>
+
+<script>
+var KEY="ev-charges-v2";
+var seed=[];
+function p(n){return (n<10?"0":"")+n}
+function seedState(){return{rate:13,paid:{},items:seed.map(function(s,i){return{id:i+1,date:"2026-"+p(s[0])+"-"+p(s[1]),kwh:s[2]}})}}
+var S=seedState();
+var $=function(id){return document.getElementById(id)};
+var MN=["январь","февраль","март","апрель","май","июнь","июль","август","сентябрь","октябрь","ноябрь","декабрь"];
+function fmt(n){return (Math.round(n*100)/100).toLocaleString("ru-RU")}
+
+/* ---------- хранилище: облако Telegram или память устройства ---------- */
+var TG=null,cloudMonths=[],saveTimer=null;
+function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function cloudSave(){
+ var cs=TG.CloudStorage,by={};
+ S.items.forEach(function(i){var m=i.date.slice(0,7);(by[m]=by[m]||[]).push([+i.date.slice(8),i.kwh,i.id])});
+ var months=Object.keys(by);
+ months.forEach(function(m){cs.setItem("m_"+m,JSON.stringify(by[m]),function(){})});
+ cloudMonths.forEach(function(m){if(!by[m])cs.removeItem("m_"+m,function(){})});
+ cloudMonths=months;
+ cs.setItem("meta",JSON.stringify({rate:S.rate,paid:S.paid}),function(){});
+}
+function save(){
+ saveLocal();
+ if(TG){clearTimeout(saveTimer);saveTimer=setTimeout(function(){try{cloudSave()}catch(e){}},400)}
+}
+function cloudLoad(cb){
+ var cs=TG.CloudStorage;
+ cs.getKeys(function(err,keys){
+  if(err||!keys||keys.indexOf("meta")<0){cb(null);return}
+  cs.getItems(keys,function(err2,vals){
+   if(err2||!vals){cb(null);return}
+   try{
+    var meta=JSON.parse(vals.meta),items=[];cloudMonths=[];
+    keys.forEach(function(k){if(k.indexOf("m_")===0&&vals[k]){var ym=k.slice(2);cloudMonths.push(ym);
+     JSON.parse(vals[k]).forEach(function(r){items.push({id:r[2],date:ym+"-"+p(r[0]),kwh:r[1]})})}});
+    cb({rate:meta.rate>=0?meta.rate:13,paid:meta.paid||{},items:items});
+   }catch(e){cb(null)}
+  });
+ });
+}
+function useState(o){S=o;S.paid=S.paid||{};$("r").value=S.rate;render()}
+function loadLocal(){
+ try{var raw=localStorage.getItem(KEY);if(raw){var o=JSON.parse(raw);if(o&&o.items){useState(o);return true}}}catch(e){}
+ return false;
+}
+function applyTheme(){
+ var t=TG.themeParams||{},st=document.documentElement.style;
+ document.documentElement.setAttribute("data-cs",TG.colorScheme||"light");
+ if(t.secondary_bg_color||t.bg_color)st.setProperty("--bg",t.secondary_bg_color||t.bg_color);
+ if(t.bg_color)st.setProperty("--card",t.bg_color);
+ if(t.text_color)st.setProperty("--text",t.text_color);
+ if(t.hint_color)st.setProperty("--muted",t.hint_color);
+ if(t.button_color)st.setProperty("--accent",t.button_color);
+ if(t.button_text_color)st.setProperty("--btn",t.button_text_color);
+ st.setProperty("--line","rgba(127,127,127,.25)");
+}
+function startTelegram(){
+ TG=window.Telegram&&window.Telegram.WebApp;
+ if(!TG){loadLocal();return}
+ try{TG.ready();TG.expand();applyTheme()}catch(e){}
+ if(!TG.CloudStorage||!(TG.isVersionAtLeast&&TG.isVersionAtLeast("6.9"))){TG=null;loadLocal();return}
+ cloudLoad(function(o){
+  if(o){useState(o);saveLocal()}
+  else{loadLocal();cloudSave()}
+ });
+}
+var inTG=/tgWebApp/.test(location.hash)||/tgWebApp/.test(location.search);
+if(inTG){
+ var sc=document.createElement("script");
+ sc.src="https://telegram.org/js/telegram-web-app.js";
+ sc.onload=startTelegram;
+ sc.onerror=function(){loadLocal()};
+ document.head.appendChild(sc);
+}else{loadLocal()}
+
+/* ---------- интерфейс ---------- */
+function render(){
+ var by={},tk=0,due=0;
+ S.items.forEach(function(it){var m=it.date.slice(0,7);(by[m]=by[m]||[]).push(it);tk+=it.kwh});
+ $("tk").textContent=fmt(tk);$("tc").textContent=fmt(tk*S.rate);
+ var keys=Object.keys(by).sort();
+ var mx=Math.max.apply(null,keys.map(function(m){return by[m].reduce(function(a,b){return a+b.kwh},0)}).concat([1]));
+ $("bars").innerHTML=keys.map(function(m){var k=by[m].reduce(function(a,b){return a+b.kwh},0);
+  if(!S.paid[m])due+=k*S.rate;
+  return '<div class="b'+(S.paid[m]?' p':'')+'" data-m="'+m+'"><div style="height:'+Math.round(k/mx*80)+'px"></div>'+fmt(Math.round(k*S.rate))+'<br><span class="muted">'+MN[+m.slice(5)-1].slice(0,3)+(S.paid[m]?'✓':'')+'</span></div>'}).join("");
+ $("due").innerHTML=due>0?'К оплате: '+fmt(due)+' ₽':'<span style="color:#16a34a">Всё оплачено ✓</span>';
+ $("months").innerHTML=keys.slice().reverse().map(function(m){
+  var l=by[m].slice().sort(function(a,b){return b.date<a.date?-1:b.date>a.date?1:b.id-a.id});
+  var k=l.reduce(function(a,b){return a+b.kwh},0);
+  return '<div class="card"><div class="mh"><b>'+MN[+m.slice(5)-1]+" "+m.slice(0,4)+(S.paid[m]?' <span style="color:#16a34a;font-size:13px">✓ оплачено</span>':'')+'</b><span>'+fmt(k)+' кВт·ч · <b>'+fmt(k*S.rate)+' ₽</b></span></div>'+
+  l.map(function(it){return '<div class="item"><span>'+it.date.slice(8)+"."+it.date.slice(5,7)+'</span><span>'+fmt(it.kwh)+' кВт·ч · '+fmt(it.kwh*S.rate)+' ₽</span><button class="x" data-id="'+it.id+'" title="Удалить">×</button></div>'}).join("")+'</div>'}).join("");
+}
+$("d").value=new Date().toISOString().slice(0,10);
+$("r").value=S.rate;
+$("r").addEventListener("input",function(){var v=parseFloat($("r").value);if(v>=0){S.rate=v;save();render()}});
+$("add").addEventListener("click",function(){
+ var k=parseFloat($("k").value),d=$("d").value;
+ if(!(k>0)||!d)return;
+ var id=S.items.reduce(function(a,b){return Math.max(a,b.id)},0)+1;
+ S.items.push({id:id,date:d,kwh:k});$("k").value="";save();render();
+});
+$("months").addEventListener("click",function(e){
+ var id=e.target.getAttribute&&e.target.getAttribute("data-id");
+ if(id){S.items=S.items.filter(function(i){return i.id!=id});save();render()}
+});
+$("bars").addEventListener("click",function(e){
+ var b=e.target.closest?e.target.closest(".b"):null;if(!b)return;
+ var m=b.getAttribute("data-m");if(S.paid[m]){delete S.paid[m]}else{S.paid[m]=true}
+ save();render();
+});
+function say(t){$("msg").textContent=t}
+$("exp").addEventListener("click",function(){
+ var t=JSON.stringify(S),ta=$("io");ta.value=t;ta.focus();ta.select();
+ var hint="Выделите текст в поле и скопируйте его";
+ try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){say("Данные скопированы в буфер обмена")},function(){say(hint)})}else{say(hint)}}catch(e){say(hint)}
+});
+$("imp").addEventListener("click",function(){
+ var t=$("io").value.trim();
+ if(!t){say("Вставьте данные в поле выше и нажмите «Импорт»");return}
+ try{var o=JSON.parse(t);if(!o||!Array.isArray(o.items))throw 0;
+  var n={rate:o.rate>=0?o.rate:13,paid:o.paid||{},items:o.items.filter(function(i){return i&&i.date&&i.kwh>0})};
+  n.items.forEach(function(i,x){i.id=x+1});
+  useState(n);save();$("io").value="";say("Готово: загружено записей — "+n.items.length)}
+ catch(e){say("Не удалось прочитать данные")}
+});
+render();
+if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("./sw.js").catch(function(){})})}
+</script>
+</body>
+</html>
