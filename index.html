@@ -53,7 +53,7 @@ button{font:inherit;border:0;cursor:pointer}
 .kinds{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .kinds button{background:var(--bg);color:var(--t);border-radius:14px;padding:10px 12px;text-align:left;font-size:15px;font-weight:600;display:grid;grid-template-columns:auto 1fr;column-gap:8px;align-items:center}
 .kinds button span{grid-row:span 2;font-size:20px}
-.kinds button small{font-size:11px;font-weight:400;color:var(--m)}
+.kinds button b{font-weight:600}.kinds button small{font-size:11px;font-weight:400;color:var(--m)}
 .kinds button.on{background:var(--t);color:var(--bg)}.kinds button.on small{color:var(--bg);opacity:.7}
 .pr{display:flex;gap:8px}.pr button{flex:none;width:48px;border-radius:12px;background:var(--bg);color:var(--m);font-size:20px}
 .tg{font-size:12px;color:var(--m);margin:14px 2px 2px;text-transform:uppercase;letter-spacing:.06em}
@@ -97,87 +97,140 @@ button{font:inherit;border:0;cursor:pointer}
 </head>
 <body>
 <main>
-<div class="hd"><img class="lg" src="icon-192.png" alt=""><div><b>WAT</b><span>учёт зарядки</span></div></div>
+<div class="hd"><img class="lg" src="icon-192.png" alt=""><div><b>WAT</b><span data-t="sub"></span></div></div>
 
 <div class="c hero">
  <div class="s" id="hm">Траты на зарядку</div>
  <div class="n" id="hs">0 ₽</div>
  <div class="s2" id="hk"></div>
  <div class="tiles">
-  <div class="due" id="hd"><span>К оплате · дом</span><b id="hdv">0 ₽</b></div>
-  <div>Быстрая<b id="hf">0 ₽</b></div>
+  <div class="due" id="hd"><span>К оплате</span><b id="hdv">0 ₽</b></div>
+  <div id="hfl">Быстрая<b id="hf">0 ₽</b></div>
   <div id="hyl">За год<b id="hy">0 ₽</b></div>
  </div>
 </div>
 
 <div class="c">
- <div class="kinds mb" id="kind"><button data-k="home"><span>🏠</span>Дом<small>платить потом</small></button><button data-k="fast"><span>⚡</span>Быстрая<small>оплачено сразу</small></button></div>
- <div class="mb"><label>Цена, ₽ за кВт·ч</label><div class="pr"><select id="ps"></select><input id="pn" type="number" inputmode="decimal" min="0" step="0.01" placeholder="Новая цена"><button id="px" title="Выбрать из сохранённых">×</button></div></div>
+ <div class="kinds mb" id="kind"><button data-k="home"><span>🏠</span><b data-t="home"></b><small data-t="homeSub"></small></button><button data-k="fast"><span>⚡</span><b data-t="fast"></b><small data-t="fastSub"></small></button></div>
+ <div class="mb"><label data-t="priceLbl"></label><div class="pr"><select id="ps"></select><input id="pn" type="number" inputmode="decimal" min="0" step="0.01" data-tp="newPrice"><button id="px" title="Выбрать из сохранённых">×</button></div></div>
  <div id="addf">
   <div class="g2">
-   <div><label>Дата</label><input type="date" id="d"></div>
-   <div><label>кВт·ч</label><input type="number" id="k" inputmode="decimal" min="0" step="0.1" placeholder="0"></div>
+   <div><label data-t="date"></label><input type="date" id="d"></div>
+   <div><label data-t="kwh"></label><input type="number" id="k" inputmode="decimal" min="0" step="0.1" placeholder="0"></div>
   </div>
   <button class="btn" id="add" disabled>Добавить</button>
  </div>
 </div>
 
 <div class="c" id="chc">
- <div class="row"><b>По месяцам</b><span class="mute">нажмите — дом оплачен</span></div>
+ <div class="row"><b data-t="byMonth"></b><span class="mute" data-t="tapPaid"></span></div>
  <div class="chart" id="chart"></div>
- <div class="leg"><span><i style="background:var(--home)"></i>дом, не оплачен</span><span><i style="background:var(--homep)"></i>дом, оплачен</span><span><i style="background:var(--fast)"></i>быстрая</span></div>
+ <div class="leg"><span><i style="background:var(--home)"></i><span data-t="legUnpaid"></span></span><span><i style="background:var(--homep)"></i><span data-t="legPaid"></span></span><span><i style="background:var(--fast)"></i><span data-t="legFast"></span></span></div>
 </div>
 
 <div id="months"></div>
 
-<div class="ft"><a id="otar">Цены</a><a id="obak">Резервная копия</a></div>
+<div class="ft"><a id="otar" data-t="prices"></a><a id="obak" data-t="backup"></a></div>
 </main>
 
 <div class="sh" id="se"><div class="p">
- <h3>Зарядка</h3>
+ <h3 data-t="charge"></h3>
  <div class="g2">
-  <div><label>Дата</label><input type="date" id="ed"></div>
-  <div><label>кВт·ч</label><input type="number" id="ek" inputmode="decimal" min="0" step="0.1"></div>
+  <div><label data-t="date"></label><input type="date" id="ed"></div>
+  <div><label data-t="kwh"></label><input type="number" id="ek" inputmode="decimal" min="0" step="0.1"></div>
  </div>
  <div class="g2">
-  <div><label>Цена, ₽ за кВт·ч</label><input type="number" id="ep" inputmode="decimal" min="0" step="0.01"></div>
-  <div><label>Тип</label><div class="seg" id="ekind"><button data-k="home">Дом</button><button data-k="fast">Быстрая</button></div></div>
+  <div><label data-t="priceLbl"></label><input type="number" id="ep" inputmode="decimal" min="0" step="0.01"></div>
+  <div><label data-t="type"></label><div class="seg" id="ekind"><button data-k="home" data-t="home"></button><button data-k="fast" data-t="fast"></button></div></div>
  </div>
- <div class="g2"><button class="btn2" id="edel" style="color:#ef4444">Удалить</button><button class="btn" id="esave">Сохранить</button></div>
- <button class="btn2" data-close>Отмена</button>
+ <div class="g2"><button class="btn2" id="edel" style="color:#ef4444" data-t="del"></button><button class="btn" id="esave" data-t="save"></button></div>
+ <button class="btn2" data-close data-t="cancel"></button>
 </div></div>
 
 <div class="sh" id="st"><div class="p">
- <h3>Сохранённые цены</h3>
+ <h3 data-t="savedPrices"></h3>
  <div id="tlist"></div>
- <div class="hint" style="margin:8px 2px 14px">Новая цена добавляется на главном экране: «＋ Другая цена…» в списке цен. Удаление цены не меняет уже записанные зарядки.</div>
- <button class="btn2" data-close>Готово</button>
+ <div class="tg" data-t="currency"></div><div class="tl"><input id="cur" maxlength="4" style="height:40px"></div>
+ <div class="hint" style="margin:8px 2px 14px" data-t="pricesHint"></div>
+ <button class="btn2" data-close data-t="done"></button>
 </div></div>
 
 <div class="sh" id="sb"><div class="p">
- <h3>Резервная копия</h3>
- <div class="hint" style="margin:0 2px 10px">Данные хранятся только на этом устройстве (в Telegram — в вашем облаке Telegram). Чтобы перенести их, сделайте экспорт здесь и импорт на другом устройстве.</div>
- <textarea id="io" placeholder="Сюда попадут данные после экспорта. Для импорта вставьте их сюда."></textarea>
+ <h3 data-t="backup"></h3>
+ <div class="hint" style="margin:0 2px 10px" data-t="backupHint"></div>
+ <textarea id="io" data-tp="ioPh"></textarea>
  <div class="gap"></div>
- <div class="g2"><button class="btn2" id="exp">Экспорт</button><button class="btn2" id="imp">Импорт</button></div>
- <div class="g2"><button class="btn2" id="dl">Скачать файл</button><button class="btn2" id="ul">Открыть файл</button></div>
+ <div class="g2"><button class="btn2" id="exp" data-t="export"></button><button class="btn2" id="imp" data-t="import"></button></div>
+ <div class="g2"><button class="btn2" id="dl" data-t="download"></button><button class="btn2" id="ul" data-t="openFile"></button></div>
  <input type="file" id="uf" accept=".json,application/json,text/plain" style="display:none">
  <div id="msg"></div>
- <button class="btn2" data-close>Закрыть</button>
+ <button class="btn2" data-close data-t="close"></button>
 </div></div>
 
 <script>
 var KEY="katushka-v1",OLDKEY="ev-charges-v2";
 var $=function(id){return document.getElementById(id)};
-var MN=["январь","февраль","март","апрель","май","июнь","июль","август","сентябрь","октябрь","ноябрь","декабрь"];
-var MG=["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"];
+/* ---------- языки ---------- */
+var I18N={
+ru:{loc:"ru-RU",k:"к",
+ MN:["январь","февраль","март","апрель","май","июнь","июль","август","сентябрь","октябрь","ноябрь","декабрь"],
+ MG:["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"],
+ sub:"учёт зарядки",spend:"Траты на зарядку · {m}",due:"К оплате",fast:"Быстрая",inYear:"За {y}",
+ home:"Дом",homeSub:"платить потом",fastSub:"оплачено сразу",priceLbl:"Цена, {c} за кВт·ч",newPrice:"Новая цена",otherPrice:"＋ Другая цена…",
+ date:"Дата",kwh:"кВт·ч",add:"Добавить",byMonth:"По месяцам",tapPaid:"нажмите — дом оплачен",
+ legUnpaid:"дом, не оплачен",legPaid:"дом, оплачен",legFast:"быстрая",prices:"Цены",backup:"Резервная копия",
+ charge:"Зарядка",type:"Тип",del:"Удалить",save:"Сохранить",cancel:"Отмена",savedPrices:"Сохранённые цены",currency:"Валюта",
+ pricesHint:"Новая цена добавляется на главном экране: «＋ Другая цена…» в списке цен. Удаление цены не меняет уже записанные зарядки.",
+ done:"Готово",backupHint:"Данные хранятся только на этом устройстве (в Telegram — в вашем облаке Telegram). Чтобы перенести их, сделайте экспорт здесь и импорт на другом устройстве.",
+ ioPh:"Сюда попадут данные после экспорта. Для импорта вставьте их сюда.",export:"Экспорт",import:"Импорт",download:"Скачать файл",openFile:"Открыть файл",close:"Закрыть",
+ noCharges:"В этом месяце зарядок пока нет",charges:function(n){return n+" "+plural(n,"зарядка","зарядки","зарядок")},
+ tagHome:"дом {x}",tagPaid:"оплачено ✓",tagDue:"к оплате {x}",more:"Показать ещё {n}",empty:"Добавьте первую зарядку — она появится здесь",
+ noPrices:"нет сохранённых цен",perKwh:"{p} за кВт·ч",confirmDel:"Удалить эту зарядку?",
+ confirmImp:"Заменить текущие данные ({a} записей) на импортированные ({b})?",imported:"Готово: загружено записей — {n}",readFail:"Не удалось прочитать данные",
+ copyHint:"Выделите текст в поле и скопируйте его",copied:"Данные скопированы в буфер обмена",pasteFirst:"Вставьте данные в поле выше и нажмите «Импорт»",
+ fileSaved:"Файл сохранён",dlFail:"Не получилось скачать — используйте «Экспорт»",
+ day:function(d,m){return d+" "+I18N.ru.MG[m]}},
+en:{loc:"en-US",k:"k",
+ MN:["January","February","March","April","May","June","July","August","September","October","November","December"],
+ sub:"charging tracker",spend:"Charging spend · {m}",due:"Due",fast:"Fast",inYear:"In {y}",
+ home:"Home",homeSub:"pay later",fastSub:"paid at once",priceLbl:"Price, {c} per kWh",newPrice:"New price",otherPrice:"＋ Other price…",
+ date:"Date",kwh:"kWh",add:"Add",byMonth:"By month",tapPaid:"tap — home paid",
+ legUnpaid:"home, unpaid",legPaid:"home, paid",legFast:"fast",prices:"Prices",backup:"Backup",
+ charge:"Charge",type:"Type",del:"Delete",save:"Save",cancel:"Cancel",savedPrices:"Saved prices",currency:"Currency",
+ pricesHint:"Add a new price on the main screen: “＋ Other price…” in the price list. Deleting a price doesn't change charges already recorded.",
+ done:"Done",backupHint:"Your data is stored only on this device (in Telegram — in your Telegram cloud). To move it, export here and import on another device.",
+ ioPh:"Exported data appears here. To import, paste it here.",export:"Export",import:"Import",download:"Download file",openFile:"Open file",close:"Close",
+ noCharges:"No charges this month yet",charges:function(n){return n+" "+(n===1?"charge":"charges")},
+ tagHome:"home {x}",tagPaid:"paid ✓",tagDue:"due {x}",more:"Show {n} more",empty:"Add your first charge — it will show up here",
+ noPrices:"no saved prices",perKwh:"{p} per kWh",confirmDel:"Delete this charge?",
+ confirmImp:"Replace current data ({a} entries) with imported ({b})?",imported:"Done: entries loaded — {n}",readFail:"Couldn't read the data",
+ copyHint:"Select the text in the field and copy it",copied:"Data copied to clipboard",pasteFirst:"Paste data in the field above and tap “Import”",
+ fileSaved:"File saved",dlFail:"Download failed — use “Export”",
+ day:function(d,m){return I18N.en.MN[m].slice(0,3)+" "+d}}
+};
+var NAVL=(navigator.languages&&navigator.languages[0])||navigator.language||"ru";
+var LANG=/^ru/i.test(NAVL)?"ru":"en",L=I18N[LANG];
+function setLang(code){var n=/^ru/i.test(code||"")?"ru":"en";if(n!==LANG){LANG=n;L=I18N[n];applyStatic();renderTariffs();render()}}
+function T(key,o){var v=L[key];if(o)for(var k in o)v=v.split("{"+k+"}").join(o[k]);return v}
+function defCur(){if(LANG==="ru")return"₽";var r=(NAVL.split("-")[1]||"").toUpperCase();
+ var m={US:"$",CA:"$",AU:"$",NZ:"$",MX:"$",GB:"£",IN:"₹",JP:"¥",CN:"¥",KZ:"₸",UA:"₴",BY:"Br",TR:"₺",PL:"zł",CH:"CHF",SE:"kr",NO:"kr",DK:"kr",CZ:"Kč",IL:"₪",AE:"AED",GE:"₾",AM:"֏",RS:"RSD",TH:"฿",KR:"₩",BR:"R$"};
+ if(m[r])return m[r];if(/^(DE|FR|ES|IT|NL|BE|AT|PT|FI|IE|GR|SK|SI|LT|LV|EE|LU|MT|CY|HR)$/.test(r))return"€";return"$"}
+function CUR(){return (S&&S.cur)||defCur()}
 function p(n){return (n<10?"0":"")+n}
-function fmt(n){return (Math.round(n*100)/100).toLocaleString("ru-RU")}
-function rub(n){return Math.round(n).toLocaleString("ru-RU")+" ₽"}
+function fmt(n){return (Math.round(n*100)/100).toLocaleString(L.loc)}
+function money(v){var c=CUR();return LANG==="en"&&/^([$£€¥₹₩]|R\$)$/.test(c)?c+v:v+" "+c}
+function rub(n){return money(Math.round(n).toLocaleString(L.loc))}
+function rub0(n){return money(fmt(n))}
+function applyStatic(){
+ document.documentElement.lang=LANG;
+ [].forEach.call(document.querySelectorAll("[data-t]"),function(e){e.textContent=T(e.getAttribute("data-t"),{c:CUR()})});
+ [].forEach.call(document.querySelectorAll("[data-tp]"),function(e){e.placeholder=T(e.getAttribute("data-tp"))});
+ $("cur").value=CUR();
+}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function today(){var d=new Date();return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())}
 function curM(){return today().slice(0,7)}
-function mName(m,y){return MN[+m.slice(5)-1]+(y?" "+m.slice(0,4):"")}
+function mName(m,y){return L.MN[+m.slice(5)-1]+(y?" "+m.slice(0,4):"")}
 function nextId(a){return a.reduce(function(x,b){return Math.max(x,b.id)},0)+1}
 function cost(i){return i.kwh*i.price}
 
@@ -197,7 +250,7 @@ function norm(o){
  var seen={};items.forEach(function(i){if(seen[i.id])i.id=nextId(items);seen[i.id]=1});
  var sel={},os=o.sel&&typeof o.sel==="object"?o.sel:{};
  ["home","fast"].forEach(function(k){if(prices[k].indexOf(+os[k])>=0)sel[k]=+os[k];else if(prices[k].length)sel[k]=prices[k][0]});
- return{v:4,prices:prices,sel:sel,kind:o.kind==="fast"?"fast":"home",paid:o.paid&&typeof o.paid==="object"?o.paid:{},items:items};
+ return{v:4,cur:o.cur?String(o.cur).slice(0,4):undefined,prices:prices,sel:sel,kind:o.kind==="fast"?"fast":"home",paid:o.paid&&typeof o.paid==="object"?o.paid:{},items:items};
 }
 var S=blank();
 
@@ -211,7 +264,7 @@ function cloudSave(){
  months.forEach(function(m){cs.setItem("m_"+m,JSON.stringify(by[m]),function(){})});
  cloudMonths.forEach(function(m){if(!by[m])cs.removeItem("m_"+m,function(){})});
  cloudMonths=months;
- cs.setItem("meta",JSON.stringify({v:4,prices:S.prices,sel:S.sel,kind:S.kind,paid:S.paid}),function(){});
+ cs.setItem("meta",JSON.stringify({v:4,cur:S.cur,prices:S.prices,sel:S.sel,kind:S.kind,paid:S.paid}),function(){});
 }
 function save(){
  saveLocal();
@@ -227,12 +280,12 @@ function cloudLoad(cb){
     var meta=JSON.parse(vals.meta),items=[];cloudMonths=[];
     keys.forEach(function(k){if(k.indexOf("m_")===0&&vals[k]){var ym=k.slice(2);cloudMonths.push(ym);
      JSON.parse(vals[k]).forEach(function(r){items.push({id:r[2],date:ym+"-"+p(r[0]),kwh:r[1],price:r[3],kind:r[4]===1?"fast":"home"})})}});
-    cb(norm({rate:meta.rate,tariffs:meta.tariffs,prices:meta.prices,sel:meta.sel,kind:meta.kind,paid:meta.paid,items:items}));
+    cb(norm({rate:meta.rate,tariffs:meta.tariffs,cur:meta.cur,prices:meta.prices,sel:meta.sel,kind:meta.kind,paid:meta.paid,items:items}));
    }catch(e){cb(null)}
   });
  });
 }
-function useState(o){S=o;renderTariffs();render()}
+function useState(o){S=o;applyStatic();renderTariffs();render()}
 function loadLocal(){
  try{
   var raw=localStorage.getItem(KEY)||localStorage.getItem(OLDKEY);
@@ -249,6 +302,7 @@ if(mq&&mq.addEventListener)mq.addEventListener("change",function(e){if(!TG)setSc
 function startTelegram(){
  var tg=window.Telegram&&window.Telegram.WebApp;
  if(!tg){loadLocal();return}
+ try{var lc=tg.initDataUnsafe&&tg.initDataUnsafe.user&&tg.initDataUnsafe.user.language_code;if(lc)setLang(lc)}catch(e){}
  try{tg.ready();tg.expand();setScheme(tg.colorScheme);tg.onEvent("themeChanged",function(){setScheme(tg.colorScheme)});
   if(tg.setHeaderColor)tg.setHeaderColor(tg.colorScheme==="dark"?"#0d0c16":"#f3f2fa");
   if(tg.setBackgroundColor)tg.setBackgroundColor(tg.colorScheme==="dark"?"#0d0c16":"#f3f2fa")}catch(e){}
@@ -262,20 +316,19 @@ function startTelegram(){
 
 /* ---------- интерфейс ---------- */
 var open={},showAll={},pnew=false;
-var KN={home:"Дом",fast:"Быстрая"};
 function curPrice(){var k=S.kind;if(pnew||!S.prices[k].length){var v=parseFloat($("pn").value);return v>=0?v:NaN}return S.sel[k]}
 function renderTariffs(){
  var k=S.kind,list=S.prices[k],nw=pnew||!list.length;
  [].forEach.call($("kind").children,function(b){b.className=b.getAttribute("data-k")===k?"on":""});
- $("ps").innerHTML=list.map(function(v){return '<option value="'+v+'"'+(v===S.sel[k]?" selected":"")+'>'+fmt(v)+' ₽</option>'}).join("")+'<option value="new">＋ Другая цена…</option>';
+ $("ps").innerHTML=list.map(function(v){return '<option value="'+v+'"'+(v===S.sel[k]?" selected":"")+'>'+rub0(v)+'</option>'}).join("")+'<option value="new">'+T("otherPrice")+'</option>';
  $("ps").style.display=nw?"none":"";$("pn").style.display=nw?"":"none";$("px").style.display=nw&&list.length?"":"none";
- $("tlist").innerHTML=["home","fast"].map(function(t){return '<div class="tg">'+(t==="home"?"🏠 Дом":"⚡ Быстрая")+'</div>'+(S.prices[t].length?S.prices[t].map(function(v){return '<div class="tl"><span>'+fmt(v)+' ₽ за кВт·ч</span><button data-pk="'+t+'" data-pv="'+v+'" title="Удалить">×</button></div>'}).join(""):'<div class="tl mute">нет сохранённых цен</div>')}).join("");
+ $("tlist").innerHTML=["home","fast"].map(function(t){return '<div class="tg">'+(t==="home"?"🏠 "+T("home"):"⚡ "+T("fast"))+'</div>'+(S.prices[t].length?S.prices[t].map(function(v){return '<div class="tl"><span>'+T("perKwh",{p:rub0(v)})+'</span><button data-pk="'+t+'" data-pv="'+v+'" title="Удалить">×</button></div>'}).join(""):'<div class="tl mute">'+T("noPrices")+'</div>')}).join("");
  updAdd();
 }
 function updAdd(){
  var k=parseFloat($("k").value),p=curPrice(),ok=k>0&&p>=0;
  $("add").disabled=!ok;
- $("add").textContent=ok?"Добавить · "+rub(k*p):"Добавить";
+ $("add").textContent=ok?T("add")+" · "+rub(k*p):T("add");
 }
 function render(){
  var cm=curM(),yr=cm.slice(0,4),by={},spend=0,kw=0,cnt=0,fast=0,year=0,due=0,dueM=[];
@@ -285,13 +338,13 @@ function render(){
  var keys=Object.keys(by).sort();
  function homeOf(m){return by[m].reduce(function(a,i){return a+(i.kind==="home"?cost(i):0)},0)}
  keys.forEach(function(m){if(m<cm&&!S.paid[m]){var h=homeOf(m);if(h>0){due+=h;dueM.push(m)}}});
- $("hm").textContent="Траты на зарядку · "+mName(cm);
+ $("hm").textContent=T("spend",{m:mName(cm)});
  $("hs").textContent=rub(spend);
- $("hk").textContent=cnt?fmt(kw)+" кВт·ч · "+cnt+" "+plural(cnt,"зарядка","зарядки","зарядок"):"В этом месяце зарядок пока нет";
- $("hdv").textContent=due>0?rub(due):"0 ₽ ✓";
- $("hd").firstChild.textContent=due>0&&dueM.length===1?"К оплате · "+mName(dueM[0]).slice(0,3):"К оплате";
- $("hf").textContent=rub(fast);
- $("hyl").firstChild.textContent="За "+yr;$("hy").textContent=rub(year);
+ $("hk").textContent=cnt?fmt(kw)+" "+T("kwh")+" · "+L.charges(cnt):T("noCharges");
+ $("hdv").textContent=due>0?rub(due):rub(0)+" ✓";
+ $("hd").firstChild.textContent=due>0&&dueM.length===1?T("due")+" · "+mName(dueM[0]).slice(0,3).toLowerCase():T("due");
+ $("hfl").firstChild.textContent=T("fast");$("hf").textContent=rub(fast);
+ $("hyl").firstChild.textContent=T("inYear",{y:yr});$("hy").textContent=rub(year);
 
  /* график */
  var last=keys.slice(-12),mx=1;
@@ -299,21 +352,21 @@ function render(){
  $("chc").style.display=last.length?"":"none";
  $("chart").innerHTML=last.map(function(m){
   var h=homeOf(m),f=by[m].reduce(function(a,i){return a+(i.kind==="fast"?cost(i):0)},0),H=90;
-  return '<div class="bar'+(S.paid[m]?" p":"")+(m===cm?" cur":"")+'" data-m="'+m+'"><span class="v">'+(h+f>=1000?(Math.round((h+f)/100)/10).toLocaleString("ru-RU")+"к":Math.round(h+f))+'</span><div class="st"><div class="h" style="height:'+Math.round(h/mx*H)+'px"></div><div class="f" style="height:'+Math.round(f/mx*H)+'px"></div></div><span class="lb">'+MN[+m.slice(5)-1].slice(0,3)+'</span></div>'}).join("");
+  return '<div class="bar'+(S.paid[m]?" p":"")+(m===cm?" cur":"")+'" data-m="'+m+'"><span class="v">'+(h+f>=1000?(Math.round((h+f)/100)/10).toLocaleString(L.loc)+L.k:Math.round(h+f))+'</span><div class="st"><div class="h" style="height:'+Math.round(h/mx*H)+'px"></div><div class="f" style="height:'+Math.round(f/mx*H)+'px"></div></div><span class="lb">'+L.MN[+m.slice(5)-1].slice(0,3).toLowerCase()+'</span></div>'}).join("");
  var ch=$("chart");ch.scrollLeft=ch.scrollWidth;
 
  /* месяцы */
- if(!keys.length){$("months").innerHTML='<div class="c empty">Добавьте первую зарядку — она появится здесь</div>';return}
+ if(!keys.length){$("months").innerHTML='<div class="c empty">'+T("empty")+'</div>';return}
  $("months").innerHTML=keys.slice().reverse().map(function(m,idx){
   var l=by[m].slice().sort(function(a,b){return b.date<a.date?-1:b.date>a.date?1:b.id-a.id});
   var k=l.reduce(function(a,i){return a+i.kwh},0),s=l.reduce(function(a,i){return a+cost(i)},0),h=homeOf(m);
   var isOpen=open[m]!==undefined?open[m]:(m===cm||idx===0);
-  var tag=h<=0?"":m>=cm?'<span class="tag c">дом '+rub(h)+'</span>':S.paid[m]?'<span class="tag o">оплачено ✓</span>':'<span class="tag w">к оплате '+rub(h)+'</span>';
-  var head='<div class="mh" data-open="'+m+'"><b>'+mName(m,m.slice(0,4)!==cm.slice(0,4))[0].toUpperCase()+mName(m,m.slice(0,4)!==cm.slice(0,4)).slice(1)+tag+'</b><span class="r">'+fmt(k)+' кВт·ч · <b>'+rub(s)+'</b>'+(isOpen?"":" ›")+'</span></div>';
+  var tag=h<=0?"":m>=cm?'<span class="tag c">'+T("tagHome",{x:rub(h)})+'</span>':S.paid[m]?'<span class="tag o">'+T("tagPaid")+'</span>':'<span class="tag w">'+T("tagDue",{x:rub(h)})+'</span>';
+  var head='<div class="mh" data-open="'+m+'"><b>'+mName(m,m.slice(0,4)!==cm.slice(0,4))[0].toUpperCase()+mName(m,m.slice(0,4)!==cm.slice(0,4)).slice(1)+tag+'</b><span class="r">'+fmt(k)+' '+T("kwh")+' · <b>'+rub(s)+'</b>'+(isOpen?"":" ›")+'</span></div>';
   if(!isOpen)return '<div class="c closed">'+head+'</div>';
   var lim=showAll[m]?l.length:6,rows=l.slice(0,lim).map(function(i){
-   return '<div class="it" data-id="'+i.id+'"><span>'+(+i.date.slice(8))+" "+MG[+i.date.slice(5,7)-1]+'<i'+(i.kind==="fast"?' class="fs"':'')+'>'+KN[i.kind]+'</i></span><span class="v">'+fmt(i.kwh)+' кВт·ч · <b>'+rub(cost(i))+'</b></span></div>'}).join("");
-  var more=l.length>lim?'<div class="more" data-more="'+m+'">Показать ещё '+(l.length-lim)+'</div>':"";
+   return '<div class="it" data-id="'+i.id+'"><span>'+L.day(+i.date.slice(8),+i.date.slice(5,7)-1)+'<i'+(i.kind==="fast"?' class="fs"':'')+'>'+T(i.kind)+'</i></span><span class="v">'+fmt(i.kwh)+' '+T("kwh")+' · <b>'+rub(cost(i))+'</b></span></div>'}).join("");
+  var more=l.length>lim?'<div class="more" data-more="'+m+'">'+T("more",{n:l.length-lim})+'</div>':"";
   return '<div class="c">'+head+rows+more+'</div>';
  }).join("");
 }
@@ -364,7 +417,7 @@ $("esave").addEventListener("click",function(){
  save();render();sheet("se",false);
 });
 $("edel").addEventListener("click",function(){
- if(!confirm("Удалить эту зарядку?"))return;
+ if(!confirm(T("confirmDel")))return;
  S.items=S.items.filter(function(i){return i.id!==editId});save();render();sheet("se",false);
 });
 /* листы */
@@ -378,29 +431,30 @@ $("tlist").addEventListener("click",function(e){
  if(S.sel[k]===v){if(S.prices[k].length)S.sel[k]=S.prices[k][0];else delete S.sel[k]}
  save();renderTariffs();
 });
+$("cur").addEventListener("change",function(){var v=$("cur").value.trim().slice(0,4);S.cur=v&&v!==defCur()?v:undefined;save();applyStatic();renderTariffs();render()});
 /* резервная копия */
 function say(t){$("msg").textContent=t}
 function doImport(t){
  try{var o=norm(JSON.parse(t));if(!o)throw 0;
-  if(S.items.length&&!confirm("Заменить текущие данные ("+S.items.length+" записей) на импортированные ("+o.items.length+")?"))return;
-  open={};showAll={};useState(o);save();$("io").value="";say("Готово: загружено записей — "+o.items.length)}
- catch(e){say("Не удалось прочитать данные")}
+  if(S.items.length&&!confirm(T("confirmImp",{a:S.items.length,b:o.items.length})))return;
+  open={};showAll={};useState(o);save();$("io").value="";say(T("imported",{n:o.items.length}))}
+ catch(e){say(T("readFail"))}
 }
 $("exp").addEventListener("click",function(){
  var t=JSON.stringify(S),ta=$("io");ta.value=t;ta.focus();ta.select();
- var hint="Выделите текст в поле и скопируйте его";
- try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){say("Данные скопированы в буфер обмена")},function(){say(hint)})}else say(hint)}catch(e){say(hint)}
+ var hint=T("copyHint");
+ try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){say(T("copied"))},function(){say(hint)})}else say(hint)}catch(e){say(hint)}
 });
-$("imp").addEventListener("click",function(){var t=$("io").value.trim();if(!t){say("Вставьте данные в поле выше и нажмите «Импорт»");return}doImport(t)});
+$("imp").addEventListener("click",function(){var t=$("io").value.trim();if(!t){say(T("pasteFirst"));return}doImport(t)});
 $("dl").addEventListener("click",function(){
- try{var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:"application/json"}));a.download="wat-"+today()+".json";document.body.appendChild(a);a.click();a.remove();say("Файл сохранён")}
- catch(e){say("Не получилось скачать — используйте «Экспорт»")}
+ try{var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:"application/json"}));a.download="wat-"+today()+".json";document.body.appendChild(a);a.click();a.remove();say(T("fileSaved"))}
+ catch(e){say(T("dlFail"))}
 });
 $("ul").addEventListener("click",function(){$("uf").click()});
 $("uf").addEventListener("change",function(){var f=$("uf").files[0];if(!f)return;var r=new FileReader();r.onload=function(){doImport(String(r.result))};r.readAsText(f);$("uf").value=""});
 
 /* запуск */
-renderTariffs();render();
+applyStatic();renderTariffs();render();
 var inTG=/tgWebApp/.test(location.hash)||/tgWebApp/.test(location.search);
 if(inTG){
  var sc=document.createElement("script");
