@@ -463,7 +463,7 @@ if(inTG){
  sc.onerror=function(){loadLocal()};
  document.head.appendChild(sc);
 }else loadLocal();
-if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("./sw.js").catch(function(){})})}
+if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).catch(function(){})})}
 </script>
 </body>
 </html>
