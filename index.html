@@ -404,7 +404,7 @@ $("ekind").addEventListener("click",function(e){var k=e.target.getAttribute("dat
 $("months").addEventListener("click",function(e){
  var t=e.target.closest&&e.target.closest("[data-open],[data-more],[data-id]");if(!t)return;
  var m=t.getAttribute("data-open");
- if(m){var cur=open[m]!==undefined?open[m]:!t.parentNode.classList.contains("closed");open[m]=!cur;render();return}
+ if(m){var cur=open[m]!==undefined?open[m]:!t.parentNode.classList.contains("closed");open[m]=!cur;if(cur)delete showAll[m];render();return}
  m=t.getAttribute("data-more");if(m){showAll[m]=true;render();return}
  var id=+t.getAttribute("data-id"),it=S.items.filter(function(i){return i.id===id})[0];if(!it)return;
  editId=id;$("ed").value=it.date;$("ek").value=it.kwh;$("ep").value=it.price;setEK(it.kind);sheet("se",true);
