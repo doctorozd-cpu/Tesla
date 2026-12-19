@@ -1,4 +1,4 @@
-var C="wat-v5";
+var C="wat-v6";
 var F=["./","./index.html","./manifest.webmanifest","./icon-180.png","./icon-192.png","./icon-512.png"];
 function put(req,res){if(res&&res.ok){var cp=res.clone();caches.open(C).then(function(c){c.put(req,cp)})}return res}
 self.addEventListener("install",function(e){e.waitUntil(caches.open(C).then(function(c){
